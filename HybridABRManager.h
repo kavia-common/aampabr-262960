@@ -275,6 +275,12 @@ class HybridABRManager:public ABRManager
 		 * @return bool Good to Estimate
 		 */
 		bool IsABRDataGoodToEstimate(long time_diff);
-
+		
+		/**
+		 * @brief - Fn to rampdown during fragment download failure based on buffer
+		 * @param - current available buffer
+		 * @return - desired profile based on buffer
+		 */
+		long FragmentfailureRampdown(int currentBuffer,int currentProfileIndex);
 };
 #endif

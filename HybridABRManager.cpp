@@ -440,3 +440,29 @@ void HybridABRManager::CheckLLDashABRSpeedStoreSize(struct SpeedCache *speedcach
 	speedcache->prevSampleTotalDownloaded = currentTotalDownloaded;
 }
 
+/**
+ * @brief - Fn to rampdown during fragment download failure based on buffer
+ * @param - current available buffer
+ * @return - desired profile based on buffer
+ */
+long HybridABRManager::FragmentfailureRampdown(int currentBuffer,int currentProfileIndex) {
+	double bufferPercentage = ((double)currentBuffer / eAAMPAbrConfig.abrMaxBuffer) * 100;
+	long desiredProfilebw = 0;
+	long currentbw = getBandwidthOfProfile(currentProfileIndex);
+	std::vector<ProfileInfo> availableProfiles = getProfileInfo();
+	int len = availableProfiles.size() - 1;
+	std::sort(availableProfiles.begin(), availableProfiles.end(), [](const ProfileInfo& a, const ProfileInfo& b) {
+        return a.bandwidthBitsPerSecond < b.bandwidthBitsPerSecond;
+    });
+	// Iterate over profiles in descending order of bandwidth
+	for (int i = availableProfiles.size() -1  ;i >= 0 ; i--) {
+		double profilePercentage = ((double)(availableProfiles[i].bandwidthBitsPerSecond) / availableProfiles[len].bandwidthBitsPerSecond) * 100.0;
+		AAMPABRLOG_WARN("Index: %d, bandwidth %d , profile percentage %lf, buffer percentage %lf",i,availableProfiles[i].bandwidthBitsPerSecond,profilePercentage,bufferPercentage);
+		// Check if profile bandwidth percentage is less than buffer percentage ,and it should be a rampdown
+		if (profilePercentage < bufferPercentage && (availableProfiles[i].bandwidthBitsPerSecond < currentbw))  {
+			desiredProfilebw  = availableProfiles[i].bandwidthBitsPerSecond;
+			break;
+		}
+	}
+	return desiredProfilebw;
+}

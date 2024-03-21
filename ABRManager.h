@@ -282,8 +282,11 @@ public:
     * @return  bandwidth
     */
    static long getPersistBandwidth() { return mPersistBandwidth;}
-
-
+   
+   /**
+    * @brief Get the available profiles
+    */
+   std::vector<ProfileInfo> getProfileInfo() { return mProfiles;}
    static LoggerFuncType logprintf;
 
 private:
