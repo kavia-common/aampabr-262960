@@ -74,7 +74,11 @@ class HybridABRManager:public ABRManager
 			 * @brief Adaptive bitrate outlier, if values goes beyond this
 			 */
 			int abrCacheOutlier;
-
+			
+			/**
+			* @brief Counter value used for steady state rampup/rampdown
+			*/
+			int abrBufferCounter;
 			/**
 			 * @brief Enables Info logging
 			 */
